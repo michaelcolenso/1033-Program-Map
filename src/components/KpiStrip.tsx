@@ -51,13 +51,15 @@ export function KpiStrip({
 
   let totalCost = summary.totalCost;
   let totalQty = summary.totalQty;
-  let countyDisplay = `${formatNumber(summary.participatingCounties)} / ${formatNumber(summary.totalUsCounties)}`;
+  let countyDisplay = formatNumber(summary.participatingCounties);
+  let countyTotal: string | null = formatNumber(summary.totalUsCounties);
   const scopeParts: string[] = [];
 
   if (gearMap && (gearMap.query || gearMap.demil !== 'all' || gearMap.yearMin !== null || gearMap.yearMax !== null)) {
     totalCost = gearMap.totalCost;
     totalQty = gearMap.totalQty;
-    countyDisplay = `${formatNumber(gearMap.countyCount)}`;
+    countyDisplay = formatNumber(gearMap.countyCount);
+    countyTotal = null;
     if (gearMap.query) scopeParts.push(`“${gearMap.query}”`);
     if (category !== 'all') scopeParts.push(CATEGORY_MAP[category].shortLabel);
     if (demil === 'combat') scopeParts.push('DEMIL D/C Controlled');
@@ -72,7 +74,8 @@ export function KpiStrip({
       totalQty = cat.totalQty;
     }
     if (gearMap) {
-      countyDisplay = `${formatNumber(gearMap.countyCount)}`;
+      countyDisplay = formatNumber(gearMap.countyCount);
+      countyTotal = null;
     }
     scopeParts.push(CATEGORY_MAP[category].label);
   } else if (isHist) {
@@ -92,33 +95,46 @@ export function KpiStrip({
         <div className="kpi-items">
           <div className="kpi-block">
             <span className="kpi-label">
-              {hasFilter ? 'Filtered Local Value' : isHist ? 'Historical Transfer Value' : 'Active Inventory OAV'}
+              <span className="label-full">
+                {hasFilter ? 'Filtered Local Value' : isHist ? 'Historical Transfer Value' : 'Active Inventory OAV'}
+              </span>
+              <span className="label-short">{hasFilter ? 'Filtered' : 'Value'}</span>
             </span>
             <span className="kpi-value" id="kpi-total-cost">
               {formatCompactCurrency(totalCost)}
             </span>
           </div>
           <div className="kpi-block">
-            <span className="kpi-label">Counties Mapped</span>
+            <span className="kpi-label">
+              <span className="label-full">Counties Mapped</span>
+              <span className="label-short">Counties</span>
+            </span>
             <span className="kpi-value" id="kpi-county-count">
               {countyDisplay}
+              {countyTotal && <span className="kpi-county-total"> / {countyTotal}</span>}
             </span>
           </div>
           {!isHist && (
             <div className="kpi-block" title="Enrolled LESO agencies with no listed controlled property are not included in this count.">
-              <span className="kpi-label">Agencies w/ Listed Gear</span>
+              <span className="kpi-label">
+                <span className="label-full">Agencies w/ Listed Gear</span>
+                <span className="label-short">Agencies</span>
+              </span>
               <span className="kpi-value" id="kpi-agency-count">
                 {formatNumber(summary.totalAgencies)}
               </span>
             </div>
           )}
           <div className="kpi-block">
-            <span className="kpi-label">Total Units</span>
+            <span className="kpi-label">
+              <span className="label-full">Total Units</span>
+              <span className="label-short">Units</span>
+            </span>
             <span className="kpi-value" id="kpi-total-qty">
               {formatNumber(totalQty)}
             </span>
           </div>
-          <div className="kpi-block">
+          <div className="kpi-block kpi-block-avg">
             <span className="kpi-label">
               {isHist ? '2010 Avg / Housing Unit' : '2025 Avg / Housing Unit'}
             </span>

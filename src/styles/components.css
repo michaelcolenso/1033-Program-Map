@@ -1682,6 +1682,10 @@
    Responsive Breakpoints
    ========================================================================== */
 
+.label-short {
+  display: none;
+}
+
 @media (max-width: 1440px) {
   .brand-subtitle {
     display: none;
@@ -1714,13 +1718,12 @@
   .header-nav {
     order: 3;
     width: 100%;
-    overflow-x: auto;
-    justify-content: flex-start;
   }
 
   .nav-tab {
-    flex: 1 0 auto;
+    flex: 1 1 auto;
     justify-content: center;
+    min-height: 44px;
     padding: 6px 8px;
     font-size: 0.76rem;
   }
@@ -1747,34 +1750,226 @@
   }
 
   .map-workspace {
-    height: calc(100vh - 144px);
-    min-height: 460px;
+    height: auto;
+    min-height: 360px;
+  }
+
+  .app-shell {
+    min-height: 100dvh;
+  }
+
+  .map-top-overlay {
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    gap: 8px;
   }
 
   .kpi-strip {
-    padding: 8px 12px;
+    padding: 6px 12px;
   }
 
   .kpi-items {
-    gap: 12px;
+    flex: 1;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 8px;
   }
 
+  .kpi-label {
+    font-size: 0.66rem;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  .kpi-value {
+    font-size: 0.92rem;
+  }
+
+  .kpi-strip .label-full,
+  .kpi-county-total,
+  .kpi-block-avg,
   .kpi-hardware-row,
   .kpi-scope-note,
   .map-legend {
     display: none;
   }
 
-  .map-controls-bar {
-    gap: 6px;
-    padding: 6px 8px;
+  .kpi-strip .label-short {
+    display: inline;
   }
 
-  .map-controls-bar .seg-btn,
-  .map-controls-bar .tool-btn {
-    min-height: 36px;
-    min-width: 36px;
-    padding: 6px 10px;
+  .map-top-overlay > .mobile-map-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .mobile-map-bar > button,
+  .mobile-map-bar > .tool-group {
+    pointer-events: auto;
+    flex-shrink: 0;
+  }
+
+  .mobile-filters-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 46px;
+    padding: 0 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-size: 0.86rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .mobile-metric-note {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.72rem;
+    line-height: 1.25;
+    font-weight: 600;
+    text-align: center;
+    color: var(--ink-secondary);
+  }
+
+  .mobile-map-bar .tool-btn {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .filter-sheet {
+    width: 100%;
+    max-width: 100%;
+    max-height: 85vh;
+    max-height: 85dvh;
+    margin: auto 0 0;
+    padding: 0;
+    border: none;
+    border-radius: 16px 16px 0 0;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+
+  .filter-sheet[open] {
+    display: flex;
+    animation: drawerSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .filter-sheet::backdrop {
+    background: rgba(15, 16, 20, 0.5);
+  }
+
+  .filter-sheet-panel {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .filter-sheet-header,
+  .filter-sheet-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .filter-sheet-header h2 {
+    font-size: 1.05rem;
+  }
+
+  .filter-sheet-header .icon-btn {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+
+  .filter-sheet-footer {
+    border-bottom: none;
+    border-top: 1px solid var(--border-subtle);
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .filter-sheet-footer .btn-compact {
+    flex: 1;
+    justify-content: center;
+    min-height: 44px;
+    font-size: 0.86rem;
+  }
+
+  .filter-sheet-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 14px 16px;
+  }
+
+  .filter-sheet-body h3 {
+    margin-bottom: 7px;
+    font-size: 0.76rem;
+    letter-spacing: 0.02em;
+    color: var(--ink-muted);
+  }
+
+  .filter-sheet-row,
+  .filter-sheet .category-strip,
+  .filter-sheet .segmented-control {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .filter-sheet .segmented-control {
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  .filter-sheet .seg-btn,
+  .filter-sheet .filter-chip,
+  .filter-sheet .tool-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 14px;
+    font-size: 0.82rem;
+  }
+
+  .filter-sheet .seg-btn {
+    border: 1px solid var(--border-subtle);
+  }
+
+  .filter-sheet .demil-select {
+    width: 100%;
+    height: 44px;
+    font-size: 1rem;
+  }
+
+  .filter-sheet .active-gear-pill {
+    padding: 0 0 0 14px;
+  }
+
+  .filter-sheet .active-gear-pill button {
+    width: 44px;
+    height: 44px;
+    background: transparent;
   }
 
   .timeline-dock {
@@ -1782,6 +1977,13 @@
     right: 10px;
     bottom: 10px;
     padding: 9px 10px;
+  }
+
+  /* Overrides the button's inline 24px size, which squeezes the icon out. */
+  #btn-close-timeline {
+    width: 44px !important;
+    height: 44px !important;
+    padding: 0;
   }
 
   .county-drawer {
@@ -1808,3 +2010,27 @@
   }
 }
 
+@media (max-width: 480px) {
+  .header-nav .label-full {
+    display: none;
+  }
+
+  .header-nav .label-short {
+    display: inline;
+  }
+
+  .nav-tab {
+    padding: 6px 4px;
+  }
+}
+
+@media (max-width: 360px) {
+  .nav-tab svg,
+  .mobile-metric-note {
+    display: none;
+  }
+
+  .mobile-map-bar {
+    justify-content: space-between;
+  }
+}

@@ -43,6 +43,7 @@ import {
 } from '../lib/format.js';
 import { parseUsAtlasTopoJson, REGION_BOUNDS, type ParsedUsAtlas } from '../lib/geo.js';
 import { fetchCountyTopoJson } from '../lib/api.js';
+import { isMobileViewport } from '../lib/useIsMobile.js';
 import type { MapRenderMode } from '../lib/urlState.js';
 
 export interface MapFlyToRequest {
@@ -113,14 +114,16 @@ function getPaletteColors(theme: ThemeMode) {
       };
 }
 
+/** Space the metrics row and Filters/zoom row take at the top of the phone map. */
+const MOBILE_OVERLAY_HEIGHT = 124;
+
 function getMapPadding(hasDrawer: boolean) {
-  const isDesktop = typeof window !== 'undefined' && window.innerWidth > 768;
-  return {
-    top: 176,
-    left: isDesktop ? 36 : 16,
-    right: isDesktop && hasDrawer ? 472 : 24,
-    bottom: isDesktop ? 44 : 120,
-  };
+  if (isMobileViewport()) {
+    const timelineHeight = document.getElementById('timeline-dock')?.offsetHeight ?? 0;
+    const bottom = hasDrawer ? 120 : timelineHeight + 16;
+    return { top: MOBILE_OVERLAY_HEIGHT, left: 12, right: 12, bottom };
+  }
+  return { top: 176, left: 36, right: hasDrawer ? 472 : 24, bottom: 44 };
 }
 
 function buildCountyFeaturesWithFilter(
@@ -554,7 +557,8 @@ export function MapCanvas({
         },
         pitch: mode === '3d' ? 48 : 0,
         bearing: mode === '3d' ? -8 : 0,
-        minZoom: 2.2,
+        // The lower 48 only fit a phone's width below zoom 2.2.
+        minZoom: isMobileViewport() ? 1.4 : 2.2,
         maxZoom: 12,
         attributionControl: false,
       });
@@ -604,7 +608,7 @@ export function MapCanvas({
         for (const item of markers) {
           const el = item.marker.getElement();
           const pt = map.project(item.marker.getLngLat());
-          const behindTopOverlay = pt.y < 165;
+          const behindTopOverlay = pt.y < (isMobileViewport() ? MOBILE_OVERLAY_HEIGHT : 165);
           if (
             behindTopOverlay ||
             z > 7.4 ||

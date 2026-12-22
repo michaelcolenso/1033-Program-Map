@@ -115,6 +115,8 @@ export function App() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      // The phone filter sheet is a native modal dialog and handles its own keys.
+      if (document.querySelector('dialog[open]')) return;
       const target = e.target as HTMLElement | null;
       const inInput =
         target &&
