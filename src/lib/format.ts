@@ -63,11 +63,11 @@ export function formatCompactNumber(value: number | null | undefined): string {
   return Math.round(value).toLocaleString('en-US');
 }
 
-export function formatPercent(value: number | null | undefined): string {
+export function formatPercent(value: number | null | undefined, digits = 1): string {
   if (value === null || value === undefined || !Number.isFinite(value)) {
     return '—';
   }
-  return `${value.toFixed(1)}%`;
+  return `${value.toFixed(digits)}%`;
 }
 
 export function formatOrdinal(n: number | null | undefined): string {

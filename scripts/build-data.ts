@@ -17,6 +17,7 @@ import {
   type CountyLookupEntry,
   type PlaceCrosswalkMap,
 } from './lib/crosswalk.js';
+import { computeDataVersion, writeDataVersionModule } from './lib/data-version.js';
 import { parseDlaDateToIso, readXlsxSheets, sheetToRecords } from './lib/xlsx.js';
 import type {
   ActivitySummary,
@@ -418,6 +419,7 @@ export async function buildDataArtifacts(opts: BuildDataOptions | string = {}): 
   const options: BuildDataOptions =
     typeof opts === 'string' ? { rootDir: opts } : opts;
   const rootDir = options.rootDir ?? process.cwd();
+  const asOfDate = options.asOfDate ?? '2026-09-30';
   const start = Date.now();
 
   const rawDir = resolve(rootDir, 'data/raw');
@@ -1901,7 +1903,7 @@ export async function buildDataArtifacts(opts: BuildDataOptions | string = {}): 
   const histTotalQty = histItems.reduce((s, i) => s + i.qty, 0);
 
   const insertMeta = db.prepare('INSERT INTO metadata (key, value) VALUES (?, ?)');
-  insertMeta.run('asOfDate', options.asOfDate ?? '2026-09-30');
+  insertMeta.run('asOfDate', asOfDate);
   insertMeta.run('totalUsCounties', String(usCountiesOnly.length));
   insertMeta.run('totalMappedGeometries', String(counties.length));
   insertMeta.run('totalPopulation', String(totalPop));
@@ -1960,6 +1962,15 @@ export async function buildDataArtifacts(opts: BuildDataOptions | string = {}): 
   `);
 
   db.close();
+
+  writeDataVersionModule(
+    rootDir,
+    computeDataVersion(rootDir, asOfDate, {
+      'data/raw/dla/DISP_AllStatesAndTerritories_09302026.xlsx': inventoryPath,
+      'data/raw/dla/DISP_Shipments_Cancellations_07012026_09302026.xlsx': activityPath,
+      'data/raw/dla/DISP_Federal_Agency_Acquisitions_Q4_FY26.xlsx': federalPath,
+    }),
+  );
 
   const elapsed = ((Date.now() - start) / 1000).toFixed(2);
   console.log(

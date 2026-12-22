@@ -194,4 +194,32 @@ describe('ETL, FSC Classification & Crosswalk Utilities', () => {
     expect(brevard?.properties.h_cost).toBeCloseTo(210474830.83, 2);
     expect(brevard?.properties.cost).toBeGreaterThan(0);
   });
+
+  it('keeps audited agencies in their verified jurisdictions', () => {
+    const db = new DatabaseSync(dbPath, { readOnly: true });
+    const stmt = db.prepare(
+      'SELECT agency_type AS type, fips FROM agencies WHERE state_code = ? AND agency_name = ?',
+    );
+    const expected: Array<[string, string, string, string | null]> = [
+      ['GA', 'GA DEPT OF PUBLIC SAFETY', 'statewide', null],
+      ['FL', 'DEPT OF LAW ENF TALLAHASSEE', 'statewide', null],
+      ['CA', 'STATE UNIV SAN L OBISPO PD HI_ED', 'campus_school', '06079'],
+      ['PR', 'POLICIA MUNICIPAL DE MOCA', 'municipal_pd', '72099'],
+      ['PA', 'RINGGOLD SCHOOL DIST. PD K-12', 'campus_school', '42125'],
+      ['MI', 'HURON CLINTON METRO AUTH POLICE', 'municipal_pd', '26093'],
+      ['VA', 'SHENANDOAH VALLEY AIRPORT POLICE', 'municipal_pd', '51015'],
+      ['MO', 'LINCOLN UNIVERSITY PD HI_ED', 'campus_school', '29051'],
+      ['IN', 'METRO SCHOOL DIST. PIKE TWP PD K-12', 'campus_school', '18097'],
+      ['MO', 'JEFFERSON COLLEGE POLICE DEPT HI_ED', 'campus_school', '29099'],
+      ['OK', 'PUTNAM CITY CAMPUS PD HI_ED', 'campus_school', '40109'],
+      ['AZ', 'PIMA COMM COLLEGE PD HI_ED', 'campus_school', '04019'],
+      ['PA', 'ALLEGHENY VALLEY REGIONAL PD', 'municipal_pd', '42003'],
+      ['PA', 'EASTERN PIKE REGIONAL POLICE DEPT', 'municipal_pd', '42103'],
+    ];
+    for (const [state, name, type, fips] of expected) {
+      const row = stmt.get(state, name) as { type: string; fips: string | null } | undefined;
+      expect({ name, type: row?.type, fips: row?.fips }).toEqual({ name, type, fips });
+    }
+    db.close();
+  });
 });

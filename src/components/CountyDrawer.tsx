@@ -17,6 +17,7 @@ interface CountyDrawerProps {
   fips: string | null;
   lens: DatasetLens;
   onClose: () => void;
+  onLoaded: (dossier: CountyDossier) => void;
   onSelectAgency: (agencyId: number) => void;
   compareList: string[];
   onToggleCompare: (fips: string) => void;
@@ -30,6 +31,7 @@ export function CountyDrawer({
   fips,
   lens,
   onClose,
+  onLoaded,
   onSelectAgency,
   compareList,
   onToggleCompare,
@@ -62,6 +64,7 @@ export function CountyDrawer({
     fetchCountyDossier(fips, lens, controller.signal)
       .then((res) => {
         setDossier(res);
+        onLoaded(res);
         setLoading(false);
       })
       .catch((err) => {
@@ -72,7 +75,7 @@ export function CountyDrawer({
       });
 
     return () => controller.abort();
-  }, [fips, lens]);
+  }, [fips, lens, onLoaded]);
 
   const filteredItems = useMemo(() => {
     if (!dossier) return [];

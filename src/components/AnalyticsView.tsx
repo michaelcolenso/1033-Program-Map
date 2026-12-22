@@ -705,7 +705,7 @@ export function AnalyticsView({
                   </th>
                   <th className="align-right">
                     <button type="button" className="btn-compact" onClick={() => toggleCountySort('costPerHousehold')}>
-                      Cost / Unit <ArrowUpDown size={11} />
+                      Cost / Housing Unit <ArrowUpDown size={11} />
                     </button>
                   </th>
                   <th className="align-right">

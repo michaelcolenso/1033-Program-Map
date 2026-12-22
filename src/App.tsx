@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { STATE_BY_FIPS, US_STATES } from '../shared/states.js';
 import type {
+  AgencyDossier,
   AgencyMapPoint,
+  CountyDossier,
   DatasetLens,
   DemilFilter,
   EquipmentCategory,
@@ -18,6 +20,7 @@ import {
 } from './lib/api.js';
 import type { ThemeMode } from './lib/colorScales.js';
 import { REGION_BOUNDS, type RegionPreset } from './lib/geo.js';
+import { getDocumentTitle, type LoadedDossier } from './lib/title.js';
 import {
   parseUrlState,
   serializeUrlState,
@@ -59,6 +62,7 @@ export function App() {
   const [summary, setSummary] = useState<NationalSummary | null>(null);
   const [gearMap, setGearMap] = useState<EquipmentMapResponse | null>(null);
   const [agencyPoints, setAgencyPoints] = useState<AgencyMapPoint[]>([]);
+  const [loadedDossier, setLoadedDossier] = useState<LoadedDossier | null>(null);
   const [flyToRequest, setFlyToRequest] = useState<MapFlyToRequest | null>(null);
   const [zoomSignal, setZoomSignal] = useState<{ delta: number; nonce: number } | null>(null);
 
@@ -86,6 +90,22 @@ export function App() {
   }, [urlState]);
 
   useEffect(() => {
+    document.title = getDocumentTitle(urlState, loadedDossier);
+  }, [urlState, loadedDossier]);
+
+  const handleCountyLoaded = useCallback(({ county }: CountyDossier) => {
+    setLoadedDossier({ kind: 'county', id: county.fips, name: county.name });
+  }, []);
+
+  const handleAgencyLoaded = useCallback(({ agency }: AgencyDossier) => {
+    setLoadedDossier({
+      kind: 'agency',
+      id: agency.id,
+      name: `${agency.agencyName} (${agency.stateCode})`,
+    });
+  }, []);
+
+  useEffect(() => {
     const onPopState = () => {
       setUrlState(parseUrlState(window.location.search));
     };
@@ -95,6 +115,8 @@ export function App() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      // The phone filter sheet is a native modal dialog and handles its own keys.
+      if (document.querySelector('dialog[open]')) return;
       const target = e.target as HTMLElement | null;
       const inInput =
         target &&
@@ -500,6 +522,7 @@ export function App() {
             fips={urlState.county}
             lens={urlState.lens}
             onClose={() => setUrlState((prev) => ({ ...prev, county: null }))}
+            onLoaded={handleCountyLoaded}
             onSelectAgency={handleInspectAgencyOnMap}
             compareList={urlState.compare}
             onToggleCompare={handleToggleCompare}
@@ -511,6 +534,7 @@ export function App() {
             <AgencyDrawer
               agencyId={urlState.agency}
               onClose={() => setUrlState((prev) => ({ ...prev, agency: null }))}
+              onLoaded={handleAgencyLoaded}
               onInspectCounty={handleInspectCountyOnMap}
               theme={theme}
             />

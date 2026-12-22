@@ -1,6 +1,8 @@
 import { Hono } from 'hono';
 import { secureHeaders } from 'hono/secure-headers';
 import { createD1Repository, type D1DatabaseLike } from './db-d1.js';
+import { DATA_VERSION } from './data-version.js';
+import { buildApiCacheKey, CLIENT_CACHE_CONTROL, EDGE_CACHE_CONTROL } from './edge-cache.js';
 import { createApiRouter } from './routes/api.js';
 
 export interface WorkerEnv {
@@ -14,8 +16,6 @@ interface CfCache {
   match(request: Request | string): Promise<Response | undefined>;
   put(request: Request | string, response: Response): Promise<void>;
 }
-
-const API_CACHE_CONTROL = 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400';
 
 const CSP_DIRECTIVES = {
   defaultSrc: ["'self'"],
@@ -54,12 +54,13 @@ app.use(
 app.all('/api/*', async (c) => {
   const isCacheableGet = c.req.method === 'GET' && c.req.path !== '/api/health';
   const cache = isCacheableGet ? getEdgeCache() : null;
-  const cacheKey = isCacheableGet ? new Request(c.req.url, { method: 'GET' }) : null;
+  const cacheKey = isCacheableGet ? buildApiCacheKey(c.req.url, DATA_VERSION) : null;
 
   if (cache && cacheKey) {
     const hit = await cache.match(cacheKey);
     if (hit) {
       const cloned = cloneMutable(hit);
+      cloned.headers.set('Cache-Control', CLIENT_CACHE_CONTROL);
       cloned.headers.set('X-Edge-Cache', 'HIT');
       return cloned;
     }
@@ -74,13 +75,13 @@ app.all('/api/*', async (c) => {
   const res = cloneMutable(rawRes);
 
   if (isCacheableGet && res.status === 200) {
-    if (!res.headers.has('Cache-Control')) {
-      res.headers.set('Cache-Control', API_CACHE_CONTROL);
-    }
-    res.headers.set('X-Edge-Cache', 'MISS');
     if (cache && cacheKey) {
-      c.executionCtx.waitUntil(cache.put(cacheKey, res.clone()));
+      const stored = cloneMutable(res.clone());
+      stored.headers.set('Cache-Control', EDGE_CACHE_CONTROL);
+      c.executionCtx.waitUntil(cache.put(cacheKey, stored));
     }
+    res.headers.set('Cache-Control', CLIENT_CACHE_CONTROL);
+    res.headers.set('X-Edge-Cache', 'MISS');
   }
 
   return res;

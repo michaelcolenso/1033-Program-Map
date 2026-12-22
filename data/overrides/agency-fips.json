@@ -63,5 +63,17 @@
   "NJ|WASHINGTON TWP PD GLOUCESTER CO": { "agencyType": "municipal_pd", "fips": "34015", "lat": 39.7546, "lng": -75.0838, "note": "Washington Township, Gloucester County, NJ" },
   "TX|SPRING BRANCH ISD POLICE DEPT K 12": { "agencyType": "campus_school", "fips": "48201", "lat": 29.7858, "lng": -95.529, "note": "Spring Branch ISD, Harris County, TX" },
   "PA|HARRISBURG BUREAU POLICE DEPT": { "agencyType": "municipal_pd", "fips": "42043", "lat": 40.2732, "lng": -76.8867, "note": "Harrisburg, Dauphin County, PA" },
-  "OH|INDIAN HILL POLICE DEPT": { "agencyType": "municipal_pd", "fips": "39061", "lat": 39.1873, "lng": -84.3391, "note": "Village of Indian Hill, Hamilton County, OH" }
+  "OH|INDIAN HILL POLICE DEPT": { "agencyType": "municipal_pd", "fips": "39061", "lat": 39.1873, "lng": -84.3391, "note": "Village of Indian Hill, Hamilton County, OH" },
+  "PR|POLICIA MUNICIPAL DE MOCA": { "agencyType": "municipal_pd", "fips": "72099", "note": "Municipality of Moca, PR" },
+  "PA|RINGGOLD SCHOOL DIST PD K 12": { "agencyType": "campus_school", "fips": "42125", "note": "New Eagle, Washington County, PA" },
+  "MI|HURON CLINTON METRO AUTH POLICE": { "agencyType": "municipal_pd", "fips": "26093", "note": "Five-county park authority; mapped to police HQ in Brighton, Livingston County" },
+  "VA|SHENANDOAH VALLEY AIRPORT POLICE": { "agencyType": "municipal_pd", "fips": "51015", "note": "Weyers Cave, Augusta County, VA" },
+  "MO|LINCOLN UNIVERSITY PD HI ED": { "agencyType": "campus_school", "fips": "29051", "note": "Jefferson City, Cole County, MO" },
+  "IN|METRO SCHOOL DIST PIKE TWP PD K 12": { "agencyType": "campus_school", "fips": "18097", "note": "Pike Township, Indianapolis, Marion County, IN" },
+  "MO|JEFFERSON COLLEGE POLICE DEPT HI ED": { "agencyType": "campus_school", "fips": "29099", "note": "Hillsboro, Jefferson County, MO" },
+  "OK|PUTNAM CITY CAMPUS PD HI ED": { "agencyType": "campus_school", "fips": "40109", "note": "Putnam City, Oklahoma County, OK" },
+  "AZ|PIMA COMM COLLEGE PD HI ED": { "agencyType": "campus_school", "fips": "04019", "note": "Tucson, Pima County, AZ" },
+  "PA|ALLEGHENY VALLEY REGIONAL PD": { "agencyType": "municipal_pd", "fips": "42003", "note": "Cheswick / Springdale Twp, Allegheny County, PA" },
+  "PA|EASTERN PIKE REGIONAL POLICE DEPT": { "agencyType": "municipal_pd", "fips": "42103", "note": "Matamoras, Pike County, PA" },
+  "CA|STATE UNIV SAN L OBISPO PD HI ED": { "agencyType": "campus_school", "fips": "06079", "note": "Cal Poly San Luis Obispo" }
 }

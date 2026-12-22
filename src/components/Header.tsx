@@ -57,7 +57,8 @@ export function Header({
           onClick={() => onChangeView('map')}
         >
           <MapIcon size={15} />
-          <span>Explore Map</span>
+          <span className="label-full">Explore Map</span>
+          <span className="label-short">Map</span>
         </button>
         <button
           id="nav-tab-activity"
@@ -66,7 +67,8 @@ export function Header({
           onClick={() => onChangeView('activity')}
         >
           <Activity size={15} />
-          <span>Q4 FY26 Activity</span>
+          <span className="label-full">Q4 FY26 Activity</span>
+          <span className="label-short">Activity</span>
         </button>
         <button
           id="nav-tab-analytics"
@@ -75,7 +77,8 @@ export function Header({
           onClick={() => onChangeView('analytics')}
         >
           <BarChart3 size={15} />
-          <span>Rankings &amp; Data</span>
+          <span className="label-full">Rankings &amp; Data</span>
+          <span className="label-short">Rankings</span>
         </button>
         <button
           id="nav-tab-compare"
