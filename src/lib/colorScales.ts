@@ -18,7 +18,7 @@ export const METRIC_DEFINITIONS: Record<MetricKey, MetricDefinition> = {
   costPerHousehold: {
     key: 'costPerHousehold',
     label: 'Cost per Housing Unit',
-    shortLabel: 'Cost / Unit',
+    shortLabel: 'Cost / Housing Unit',
     description: 'Total original military acquisition value divided by Census county housing units.',
     stops: [1, 10, 50, 150, 500],
     isCurrency: true,

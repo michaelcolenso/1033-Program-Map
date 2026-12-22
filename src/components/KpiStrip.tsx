@@ -1,5 +1,4 @@
 import { CATEGORY_MAP } from '../../shared/categories.js';
-import { DEMIL_MAP } from '../../shared/fsc.js';
 import type {
   DatasetLens,
   DemilFilter,
@@ -79,7 +78,10 @@ export function KpiStrip({
   } else if (isHist) {
     scopeParts.push('2006–2014 NYT Historical Archive');
   } else {
-    scopeParts.push(`DLA Active Controlled Inventory (${summary.asOfDate})`);
+    scopeParts.push(
+      `State & local: all listed holdings as of ${summary.asOfDate}`,
+      'Federal: Q4 FY26 acquisitions only',
+    );
   }
 
   const hw = summary.hardware;
@@ -176,7 +178,7 @@ export function KpiStrip({
           </div>
           <span
             className="kpi-disclosure"
-            title={`${DEMIL_MAP.D.shortLabel} and statewide patrols are tracked separately from county choropleths so capital counties are not skewed.`}
+            title="Statewide and federal agencies are reported separately and are not included in any county's total."
           >
             {formatCompactCurrency(summary.statewideCost)} statewide &amp;{' '}
             {formatCompactCurrency(summary.federalCost)} federal kept off county polygons

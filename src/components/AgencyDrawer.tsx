@@ -16,6 +16,7 @@ import {
 interface AgencyDrawerProps {
   agencyId: number | null;
   onClose: () => void;
+  onLoaded: (dossier: AgencyDossier) => void;
   onInspectCounty: (fips: string) => void;
   theme: ThemeMode;
 }
@@ -25,6 +26,7 @@ type AgencyLedgerSort = 'cost' | 'qty' | 'unitCost' | 'shipDate' | 'desc';
 export function AgencyDrawer({
   agencyId,
   onClose,
+  onLoaded,
   onInspectCounty,
   theme,
 }: AgencyDrawerProps) {
@@ -54,6 +56,7 @@ export function AgencyDrawer({
     fetchAgencyDossier(agencyId, controller.signal)
       .then((res) => {
         setDossier(res);
+        onLoaded(res);
         setLoading(false);
       })
       .catch((err) => {
@@ -64,7 +67,7 @@ export function AgencyDrawer({
       });
 
     return () => controller.abort();
-  }, [agencyId]);
+  }, [agencyId, onLoaded]);
 
   const filteredItems = useMemo(() => {
     if (!dossier) return [];

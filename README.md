@@ -7,13 +7,13 @@ Interactive investigative cartography and civic watchdog explorer for the U.S. D
 ## Key Capabilities (v3 — 2026 Civic Watchdog & Agency Atlas)
 
 - **Dual-Lens Architecture (`Active 2026` | `2006–2014 Archive`)**:
-  - **Active Controlled Inventory (as of 2026-09-30)**: `68,665` active property rows across `4,567` participating local, statewide, tribal, campus, and federal agencies totaling **$1,583,728,322.14** in Original Acquisition Value (`Quantity × Unit OAV`).
+  - **Active Controlled Inventory (as of 2026-09-30)**: `68,729` property rows across `4,567` local, statewide, tribal, campus, territorial, and federal agencies with listed property, totaling **$1,583,728,322.14** in Original Acquisition Value (`Quantity × Unit OAV`). That is `68,665` state and local rows covering all listed holdings, plus `64` federal rows covering Q4 FY26 acquisitions only; any `68,665` figure excludes the federal rows.
   - **Historical Comparison Lens (2006–2014)**: Preserves all `78,677` NYT Upshot cumulative transfer records totaling **$1,407,347,019.78** across `2,471` counties (including restored MongoDB `$numberLong` aircraft records).
 - **Jurisdiction Separation (No Capital-County Distortion)**:
-  - **Local Agencies** (City Police, County Sheriffs, Campus/ISD, Tribal, Regional Task Forces) crosswalk to 5-digit county FIPS polygons (`98.92%` matched — `4,408 / 4,456` local agencies) using 2025 U.S. Census Gazetteer place & county-subdivision tables.
-  - **Statewide Patrols & Agencies** (`92` agencies, `$79.95M` OAV) and **Federal Agencies** (`11` agencies, `$263K` OAV) are intentionally kept off county choropleths so capital counties are not skewed.
+  - **Local Agencies** (City Police, County Sheriffs, Campus/ISD, Tribal, Regional Task Forces) crosswalk to 5-digit county FIPS polygons (`98.97%` assigned to a county — `4,419 / 4,465` local agencies; this is coverage, not a measured accuracy rate) using 2025 U.S. Census Gazetteer place & county-subdivision tables.
+  - **Statewide Patrols & Agencies** (`83` agencies, `$83.06M` OAV) and **Federal Agencies** (`11` agencies, `$263K` OAV, Q4 FY26 acquisitions only) are kept off county choropleths rather than assigned to the county where they are headquartered.
 - **Authoritative DEMIL Tiers & 1990–2026 Ship-Date Policy Timeline**:
-  - Filter active inventory by DoD Demilitarization code (`Combat Only D+C`, `D`, `C`, `F`, `Q`, `E`, `A`) classified via 4-digit Federal Supply Class (FSC) and item descriptions.
+  - Filter active inventory by DoD Demilitarization code (`DEMIL D + C Controlled`, `D`, `C`, `F`, `Q`, `E`, `A`) classified via 4-digit Federal Supply Class (FSC) and item descriptions.
   - Scrub or click policy-era presets (`Pre-Ferguson <=2014`, `EO 13688`, `EO 13809`, `FY21 NDAA / EO 14074`, `EO 14148/14288`) directly on the map timeline dock.
 - **Toggleable Agency Bubble Map Layer & Individual Agency Dossiers**:
   - Render geocoded local agencies as WebGL circle markers colored by jurisdiction type and click any agency (or statewide patrol in the Rankings Directory) to open its full `AgencyDrawer` with NSN/FSC/DEMIL ledger, timeline, Q4 justifications, and CSV export.
@@ -26,6 +26,7 @@ Interactive investigative cartography and civic watchdog explorer for the U.S. D
 
 - **Frontend**: React 19, TypeScript 5.9, Vite 8, MapLibre GL JS 6 (WebGL choropleth + 3D extrusions + WebGL agency circle layer + CONUS SVG fallback), TopoJSON Client, Lucide Icons, Vanilla CSS design tokens
 - **Backend & Storage**: Node.js 22 built-in `node:sqlite` (`DatabaseSync` read-only + FTS5 full-text indexes), Hono 5 REST API, Zod 4 query validation, Helmet-grade CSP & rate limiting
+- **Edge Cache**: `build:data` writes `server/data-version.ts`, a hash of the raw inputs, overrides, and ETL code. Commit it when it changes; the Worker adds it to its internal cache key so updated data is never served from an old cache entry
 - **ETL & Ingestion**: Native `fflate` + `fast-xml-parser` streaming XLSX workbook reader (`scripts/lib/xlsx.ts`), Census 2025 demographic & Gazetteer crosswalk builder (`scripts/fetch-reference-data.ts`, `scripts/lib/crosswalk.ts`), and `npm run ingest:dla`
 
 ---
@@ -63,6 +64,8 @@ npm run ingest:dla -- \
 ---
 
 ## Production Build & Verification
+
+`npm run build:data` must run before `npm test`: the tests read the gitignored `data/1033.sqlite` and `public/data/us-counties.topo.json`, which do not exist on a fresh clone. `npm run build` includes that step.
 
 ```bash
 npm run build

@@ -76,18 +76,23 @@ export function AboutModal({ open, summary, onClose }: AboutModalProps) {
                 Out of <strong>{formatNumber(audit.localAgencies)}</strong> local agencies (city
                 police, county sheriffs, campus, tribal, task forces),{' '}
                 <strong>{formatNumber(audit.localMatched)}</strong> (
-                <strong>{formatPercent(audit.localMatchRate)}</strong>) resolve to 5-digit county
-                FIPS polygons via 2025 Census Gazetteer place/township crosswalks. Meanwhile,{' '}
+                <strong>{formatPercent(audit.localMatchRate, 2)}</strong>) are assigned to a county using
+                2025 Census Gazetteer place/township crosswalks and reviewed overrides. That
+                percentage is the share of local agencies assigned to a county, not a measured
+                accuracy rate.{' '}
                 <strong>{formatNumber(audit.statewideCount)} statewide patrols/agencies</strong> (
                 <strong>{formatCompactCurrency(audit.statewideCost)}</strong>) and{' '}
                 <strong>{formatNumber(audit.federalCount)} federal agencies</strong> (
-                <strong>{formatCompactCurrency(audit.federalCost)}</strong>) are tracked
-                independently so state-capital counties are never artificially inflated.
+                <strong>{formatCompactCurrency(audit.federalCost)}</strong>) are reported
+                separately and are not included in any county&apos;s total. Federal figures cover Q4
+                FY26 acquisitions only, while state and local figures cover all listed holdings as of
+                September 30, 2026.
               </>
             ) : (
               <>
-                Statewide patrols and federal agencies are separated from county choropleth totals so
-                state-capital counties are not distorted.
+                Statewide and federal agencies are reported separately and are not included in any
+                county&apos;s total. Federal figures cover Q4 FY26 acquisitions only, while state and
+                local figures cover all listed holdings as of September 30, 2026.
               </>
             )}
           </li>
