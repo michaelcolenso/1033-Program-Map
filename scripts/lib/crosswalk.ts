@@ -177,6 +177,7 @@ export function classifyAndCrosswalkAgency(
   const isStateLevelDps =
     /^(DEPT|DEPARTMENT)\s+OF\s+PUBLIC\s+SAFETY\b/i.test(cleanName) ||
     STATE_NAME_PREFIX_RX.test(cleanName) ||
+    /^(?:AK|AL|AZ|AR|CA|CO|CT|DE|FL|GA|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\s+(?:DEPT|DEPARTMENT)\s+OF\s+PUBLIC\s+SAFETY\b/i.test(cleanName) ||
     /^(AK|AL|AZ|AR|CA|CO|CT|DE|FL|GA|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\s+DPS\b/i.test(
       cleanName,
     ) ||
