@@ -1,8 +1,15 @@
 # Dependencies
 node_modules
-npm-debug.log
+npm-debug.log*
 
-# Environment files (secrets)
+# Build outputs (generated inside Docker build stage)
+dist
+.wrangler
+data/1033.sqlite*
+data/d1-export
+public/data/us-counties.topo.json
+
+# Environment files
 .env
 .env.local
 .env.*.local
@@ -11,7 +18,7 @@ npm-debug.log
 .git
 .gitignore
 
-# Docker (avoid recursive copy)
+# Docker
 .dockerignore
 Dockerfile*
 docker-compose*.yml
@@ -22,12 +29,12 @@ docker-compose*.yml
 *.swp
 *.swo
 
-# Testing/Coverage
+# Testing / Coverage
 coverage
 .nyc_output
-test
+tests
 
-# Docs (keep README for reference)
+# Docs
 CONTRIBUTING.md
 
 # OS files

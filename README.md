@@ -1,222 +1,95 @@
-<img alt="guns" src="https://github.com/user-attachments/assets/3ec1df06-4ee5-43f5-888e-a4eddeefa731" />
-# 1033 Program Map
+# 1033 Program Map & Agency Atlas (v3)
 
-An interactive map visualizing the US Department of Defense 1033 Program, which tracks the transfer of excess military equipment to law enforcement agencies across the United States.
+Interactive investigative cartography and civic watchdog explorer for the U.S. Department of Defense **DLA LESO 1033 Program**, pairing **September 30, 2026** active property accountability records, **Q4 FY26** transfer justifications, and **2025 U.S. Census** county demographics alongside the preserved **2006–2014 NYT Upshot** historical comparison archive.
 
-## What is the 1033 Program?
+---
 
-[From Wikipedia](http://en.wikipedia.org/wiki/1033_program):
+## Key Capabilities (v3 — 2026 Civic Watchdog & Agency Atlas)
 
-> The 1033 Program was created by the National Defense Authorization Act of Fiscal Year 1997 as part of the US Government's Defense Logistics Agency Disposition Services (DLA) to transfer excess military equipment to law enforcement agencies. As of 2014, 8,000 local law enforcement agencies participated in the reutilization program that has transferred $5.1 billion in military hardware from the Department of Defense to local American law enforcement agencies since 1997.
+- **Dual-Lens Architecture (`Active 2026` | `2006–2014 Archive`)**:
+  - **Active Controlled Inventory (as of 2026-09-30)**: `68,665` active property rows across `4,567` participating local, statewide, tribal, campus, and federal agencies totaling **$1,583,728,322.14** in Original Acquisition Value (`Quantity × Unit OAV`).
+  - **Historical Comparison Lens (2006–2014)**: Preserves all `78,677` NYT Upshot cumulative transfer records totaling **$1,407,347,019.78** across `2,471` counties (including restored MongoDB `$numberLong` aircraft records).
+- **Jurisdiction Separation (No Capital-County Distortion)**:
+  - **Local Agencies** (City Police, County Sheriffs, Campus/ISD, Tribal, Regional Task Forces) crosswalk to 5-digit county FIPS polygons (`98.92%` matched — `4,408 / 4,456` local agencies) using 2025 U.S. Census Gazetteer place & county-subdivision tables.
+  - **Statewide Patrols & Agencies** (`92` agencies, `$79.95M` OAV) and **Federal Agencies** (`11` agencies, `$263K` OAV) are intentionally kept off county choropleths so capital counties are not skewed.
+- **Authoritative DEMIL Tiers & 1990–2026 Ship-Date Policy Timeline**:
+  - Filter active inventory by DoD Demilitarization code (`Combat Only D+C`, `D`, `C`, `F`, `Q`, `E`, `A`) classified via 4-digit Federal Supply Class (FSC) and item descriptions.
+  - Scrub or click policy-era presets (`Pre-Ferguson <=2014`, `EO 13688`, `EO 13809`, `FY21 NDAA / EO 14074`, `EO 14148/14288`) directly on the map timeline dock.
+- **Toggleable Agency Bubble Map Layer & Individual Agency Dossiers**:
+  - Render geocoded local agencies as WebGL circle markers colored by jurisdiction type and click any agency (or statewide patrol in the Rankings Directory) to open its full `AgencyDrawer` with NSN/FSC/DEMIL ledger, timeline, Q4 justifications, and CSV export.
+- **Q4 FY26 Shipments, Cancellations & Written Justifications Explorer**:
+  - Search `1,910` completed shipments (`$38.65M`) and `2,502` DLA cancellations/rejections (`$88.92M`) from `2026-07-01 to 2026-09-30` with SQLite FTS5 indexing across written law enforcement justifications.
 
-## Features
-
-- Interactive map showing military equipment distribution across US counties
-- Real-time data updates using Socket.io
-- Color-coded visualization by cost per household
-- Detailed equipment breakdown by clicking on any county
-- User authentication (optional)
-- Responsive design for mobile and desktop
+---
 
 ## Tech Stack
 
-- **Backend**: Node.js 20+, Express.js 4
-- **Database**: MongoDB 6+ with Mongoose ODM
-- **Real-time**: Socket.io 4
-- **Template Engine**: Pug
-- **Maps**: Leaflet.js with D3.js overlay
-- **Data**: TopoJSON for county boundaries
-- **Security**: Helmet, rate limiting, CSRF protection
+- **Frontend**: React 19, TypeScript 5.9, Vite 8, MapLibre GL JS 6 (WebGL choropleth + 3D extrusions + WebGL agency circle layer + CONUS SVG fallback), TopoJSON Client, Lucide Icons, Vanilla CSS design tokens
+- **Backend & Storage**: Node.js 22 built-in `node:sqlite` (`DatabaseSync` read-only + FTS5 full-text indexes), Hono 5 REST API, Zod 4 query validation, Helmet-grade CSP & rate limiting
+- **ETL & Ingestion**: Native `fflate` + `fast-xml-parser` streaming XLSX workbook reader (`scripts/lib/xlsx.ts`), Census 2025 demographic & Gazetteer crosswalk builder (`scripts/fetch-reference-data.ts`, `scripts/lib/crosswalk.ts`), and `npm run ingest:dla`
+
+---
 
 ## Quick Start
 
-### Using Docker (Recommended)
+```bash
+# 1. Install dependencies
+npm install
+
+# 2. (Optional) Refresh Census 2025 county estimates & Gazetteer crosswalks
+npm run fetch:reference
+
+# 3. Rebuild SQLite FTS5 DB & dual-lens TopoJSON from data/raw/dla/*.xlsx + 2006–2014 NDJSON
+npm run ingest:dla
+
+# 4. Run development servers (Vite + Hono API proxy)
+npm run dev
+```
+
+### Custom DLA Release Drop-In
+
+When DLA publishes a new quarterly LESO spreadsheet release:
 
 ```bash
-# Clone the repository
-git clone https://github.com/michaelcolenso/1033-Program-Map.git
-cd 1033-Program-Map
-
-# Start with Docker Compose (database is seeded automatically)
-docker-compose up -d
+npm run ingest:dla -- \
+  --inventory data/raw/dla/DISP_AllStatesAndTerritories_09302026.xlsx \
+  --activity  data/raw/dla/DISP_Shipments_Cancellations_07012026_09302026.xlsx \
+  --federal   data/raw/dla/DISP_Federal_Agency_Acquisitions_Q4_FY26.xlsx \
+  --as-of     2026-09-30
 ```
 
-The application will be available at `http://localhost:8080`
+> Note: DLA's separate `FY25PublicDataAmmoTransferred.xlsx` link currently returns a soft-404 HTML page on `dla.mil`; the `--ammo` ingestion flag is built in whenever DLA restores that workbook.
 
-To force a reseed of the database:
-```bash
-docker-compose run --rm seed-force
-```
+---
 
-### Manual Installation
-
-#### Prerequisites
-
-- Node.js 20+
-- npm 10+
-- MongoDB 6+
-
-#### Steps
-
-1. **Clone and install**
-   ```bash
-   git clone https://github.com/michaelcolenso/1033-Program-Map.git
-   cd 1033-Program-Map
-   npm install
-   ```
-
-2. **Configure environment**
-   ```bash
-   cp .env.example .env
-   # Edit .env with your settings
-   ```
-
-3. **Start MongoDB**
-   ```bash
-   # macOS
-   brew services start mongodb-community
-
-   # Ubuntu/Debian
-   sudo systemctl start mongod
-   ```
-
-4. **Seed the database**
-   ```bash
-   npm run seed
-   ```
-
-5. **Start the server**
-   ```bash
-   # Development (with auto-reload)
-   npm run dev
-
-   # Production
-   npm start
-   ```
-
-## Environment Variables
-
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `NODE_ENV` | Environment mode | `development` |
-| `PORT` | Server port | `8080` |
-| `MONGODB_URI` | MongoDB connection string | `mongodb://localhost:27017/1033-program-map` |
-| `SESSION_SECRET` | Session encryption secret | (required) |
-| `EMAIL_HOST` | SMTP host for password reset | (optional) |
-| `EMAIL_USER` | SMTP username | (optional) |
-| `EMAIL_PASSWORD` | SMTP password | (optional) |
-
-## Project Structure
-
-```
-1033-Program-Map/
-├── app.js                 # Express application
-├── routes/
-│   └── index.js           # Route definitions
-├── controllers/
-│   ├── home.js            # Home page
-│   ├── map.js             # Map page
-│   ├── user.js            # Authentication
-│   └── contact.js         # Contact form
-├── models/
-│   └── User.js            # User model
-├── config/
-│   ├── secrets.js         # Environment config
-│   └── passport.js        # Auth strategies
-├── views/                 # Pug templates
-├── public/
-│   ├── js/
-│   │   ├── main.js        # Map logic
-│   │   └── *.json         # GeoJSON data
-│   └── css/
-├── scripts/
-│   └── seed.js            # Database seeder
-├── Dockerfile
-└── docker-compose.yml
-```
-
-## Scripts
+## Production Build & Verification
 
 ```bash
-npm start          # Start production server
-npm run dev        # Start development server with auto-reload
-npm test           # Run test suite
-npm run seed       # Seed database with equipment data
-npm run seed:skip  # Seed only if collection is empty
-npm run seed:force # Drop and reseed collection
-npm run lint       # Run ESLint
+npm run build
+npm run typecheck
+npm run lint
+npm test
+PORT=8080 NODE_ENV=production node --no-warnings=ExperimentalWarning dist/server/server/index.js
 ```
 
-## API Endpoints
+---
 
-| Endpoint | Description |
-|----------|-------------|
-| `GET /` | Home page |
-| `GET /map` | Interactive map |
-| `GET /api/health` | Health check |
-| `GET /login` | Login page |
-| `GET /signup` | Registration page |
+## REST API Endpoints
 
-### Socket.io Events
-
-| Event | Direction | Description |
-|-------|-----------|-------------|
-| `getid` | Client → Server | Request equipment data for a county |
-| `id` | Server → Client | Equipment data response |
-
-## Deployment
-
-### Docker
-
-```bash
-docker build -t 1033-program-map .
-docker run -p 8080:8080 -e MONGODB_URI=your-mongo-uri 1033-program-map
-```
-
-### Render (Free) + MongoDB Atlas (Free)
-
-1. Create a free MongoDB Atlas cluster (`M0`) and database user.
-2. In Atlas `Network Access`, allow `0.0.0.0/0` (or tighter CIDR if available).
-3. Copy your Atlas connection string and replace `<password>`.
-4. Push this repository to GitHub (includes `render.yaml` Blueprint config).
-5. In Render, click `New` -> `Blueprint` and select this repo.
-6. Set `MONGODB_URI` in Render to your Atlas connection string.
-7. Deploy.
-
-Render will run `npm run seed:skip` during deploy, so the first deploy seeds data and later deploys skip if data already exists.
-
-To force reseed later from Render Shell:
-```bash
-npm run seed:force
-```
-
-## Security
-
-- CSRF protection enabled
-- Rate limiting on API routes
-- Helmet.js security headers
-- Secure session cookies in production
-- Password hashing with bcrypt
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## Data Source
-
-Equipment data from [The New York Times](https://github.com/TheUpshot/Military-Surplus-Gear).
-
-## License
-
-MIT
-
-## Support
-
-For issues and questions, please [open an issue](https://github.com/michaelcolenso/1033-Program-Map/issues) on GitHub.
-
-
-
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/health` | Health status, county count (`3,221`), agency count (`4,567`) |
+| `GET /api/summary?lens=` | National totals, hardware tallies, DEMIL breakdown, yearly timeline, Q4 activity stats |
+| `GET /api/counties` | Paginated/filterable county rankings (`lens`, `state`, `category`, `search`, `sort`) |
+| `GET /api/counties/:fips` | Full county dossier (`2025 Census`, local agencies, DEMIL tiers, NSN/category ledger) |
+| `GET /api/counties/:fips/export.csv` | Formula-safe RFC-4180 CSV download (`lens=active_2026 \| historical_2014`) |
+| `GET /api/states` | State/territory breakdown distinguishing `localCountyCost` vs `statewideCost` |
+| `GET /api/agencies` | Filterable directory across all `4,567` agencies (`state`, `agencyType`, FTS5 `search`) |
+| `GET /api/agencies/points` | Geocoded local agency bubble points filtered by `category`, `demil`, `yearMin`/`yearMax`, `q` |
+| `GET /api/agencies/:id` | Full individual agency dossier (inventory ledger, timeline, Q4 justifications) |
+| `GET /api/agencies/:id/export.csv` | Formula-safe RFC-4180 CSV download for an individual agency |
+| `GET /api/activity` | Paginated Q4 FY26 Shipments & Cancellations with FTS5 `activity_fts` justification search |
+| `GET /api/equipment` | Catalog of distinct equipment descriptions (`lens`, `category`, `demil`, `search`) |
+| `GET /api/equipment/map` | Dynamic per-county rollup matching FTS gear query, `category`, `demil`, and `yearMin`/`yearMax` |
+| `GET /api/search?q=&lens=` | Unified FTS5 search across agencies, counties, states, equipment, and Q4 justifications |
+| `GET /api/compare?fips=...&lens=` | Side-by-side comparison for up to 3 counties including shared military hardware |

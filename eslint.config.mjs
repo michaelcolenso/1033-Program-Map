@@ -1,52 +1,30 @@
 import js from '@eslint/js';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
 
-export default [
+export default tseslint.config(
   {
-    ignores: [
-      'node_modules/**',
-      'public/js/**',
-      'dump/**',
-      'setup.js',
-    ],
+    ignores: ['dist/**', 'node_modules/**', 'data/**', 'public/data/**', 'coverage/**'],
   },
   js.configs.recommended,
+  ...tseslint.configs.recommended,
   {
-    files: ['**/*.js'],
+    files: ['src/**/*.{ts,tsx}'],
     languageOptions: {
-      ecmaVersion: 2022,
-      sourceType: 'commonjs',
-      globals: {
-        __dirname: 'readonly',
-        __filename: 'readonly',
-        console: 'readonly',
-        exports: 'writable',
-        module: 'writable',
-        require: 'readonly',
-        process: 'readonly',
-        Buffer: 'readonly',
-        setTimeout: 'readonly',
-        setInterval: 'readonly',
-        clearTimeout: 'readonly',
-        clearInterval: 'readonly',
-        URL: 'readonly',
-      },
+      ecmaVersion: 2023,
+      globals: globals.browser,
     },
+  },
+  {
+    files: ['server/**/*.ts', 'scripts/**/*.{ts,mjs}', 'shared/**/*.ts', 'tests/**/*.ts'],
+    languageOptions: {
+      ecmaVersion: 2023,
+      globals: globals.node,
+    },
+  },
+  {
     rules: {
-      'no-unused-vars': ['warn', { argsIgnorePattern: '^(next|_)' }],
-      'no-console': 'off',
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
     },
   },
-  {
-    files: ['test/**/*.js'],
-    languageOptions: {
-      globals: {
-        describe: 'readonly',
-        it: 'readonly',
-        before: 'readonly',
-        after: 'readonly',
-        beforeEach: 'readonly',
-        afterEach: 'readonly',
-      },
-    },
-  },
-];
+);

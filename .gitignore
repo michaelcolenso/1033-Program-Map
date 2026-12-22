@@ -1,46 +1,35 @@
-lib-cov
-*.seed
-*.log
-*.csv
-*.dat
-*.out
-*.pid
-*.gz
-*.swp
+# Dependencies
+node_modules/
 
-pids
-logs
-results
-tmp
-data
-
-npm-debug.log
-node_modules
-.idea
-*.iml
-.DS_Store
-Thumbs.db
-
-# Environment variables and secrets
-.env
-.env.local
-.env.*.local
-config/secrets.js
-
-# Build output
+# Build & Generated Data Artifacts
 dist/
 build/
 .cache/
+data/1033.sqlite*
+data/d1-export/
+.wrangler/
+public/data/us-counties.topo.json
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Testing & Coverage
+coverage/
+.nyc_output/
 
 # Logs
 *.log
 logs/
+npm-debug.log*
 
-# IDE
-.vscode/
-*.sublime-project
-*.sublime-workspace
-
-# OS
+# Temp & OS
+tmp/
+*.pid
+*.swp
+*.swo
 .DS_Store
 Thumbs.db
+.idea/
+.vscode/

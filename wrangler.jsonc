@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "1033-program-map",
+  "account_id": "4e921a01da1f55b0ddb32bb38a5524ce",
+  "main": "server/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "not_found_handling": "none"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "1033-program-map-db",
+      "database_id": "5724cbc3-3921-4e7b-b4d3-0c4ba8bd4d70"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "1033.hoxel.dev",
+      "custom_domain": true
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
