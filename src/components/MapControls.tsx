@@ -51,6 +51,9 @@ interface MapControlsProps {
   webglActive: boolean;
 }
 
+/** Off because CARTO stamps its tiles "API KEY REQUIRED" without a key. */
+const ROADS_LAYER_ENABLED: boolean = false;
+
 const METRIC_ORDER: MetricKey[] = [
   'costPerHousehold',
   'totalCost',
@@ -227,16 +230,18 @@ export function MapControls({
         <Box size={14} />
         <span>{mode === '3d' ? '3D' : '2D'}</span>
       </button>
-      <button
-        id="btn-toggle-basemap"
-        type="button"
-        className={`tool-btn ${basemapEnabled ? 'active' : ''}`}
-        onClick={onToggleBasemap}
-        title="Overlay street and terrain reference tiles"
-      >
-        <Layers size={14} />
-        <span>Roads</span>
-      </button>
+      {ROADS_LAYER_ENABLED && (
+        <button
+          id="btn-toggle-basemap"
+          type="button"
+          className={`tool-btn ${basemapEnabled ? 'active' : ''}`}
+          onClick={onToggleBasemap}
+          title="Overlay street and terrain reference tiles"
+        >
+          <Layers size={14} />
+          <span>Roads</span>
+        </button>
+      )}
     </div>
   );
 
